@@ -29,6 +29,9 @@ func ValidateConfig(conf Config) error {
 	if conf.BucketCapacity == 0 {
 		return errors.New("BucketCapacity must not be zero")
 	}
+	if conf.Max == 0 {
+		return errors.New("Max must not be zero (use a negative value to disable the limit)")
+	}
 	return nil
 }
 
