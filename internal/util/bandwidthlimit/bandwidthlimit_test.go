@@ -17,3 +17,18 @@ func TestNoLimitConfig(t *testing.T) {
 		_ = WrapperFromConfig(conf)
 	})
 }
+
+func TestZeroMaxIsRejected(t *testing.T) {
+
+	conf := Config{
+		Max:            0,
+		BucketCapacity: 128 * 1024,
+	}
+
+	err := ValidateConfig(conf)
+	require.Error(t, err)
+
+	require.PanicsWithError(t, err.Error(), func() {
+		_ = WrapperFromConfig(conf)
+	})
+}
