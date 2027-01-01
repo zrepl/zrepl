@@ -172,6 +172,25 @@ The following high-level steps take place during replication and can be monitore
 
 The idea behind the execution order of replication steps is that if the sender snapshots all filesystems simultaneously at fixed intervals, the receiver will have all filesystems snapshotted at time ``T1`` before the first snapshot at ``T2 = T1 + $interval`` is replicated.
 
+Reading replication progress in ``zrepl status``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Here is a filesystem with two replication steps, shown first during the second step and then after it finishes:
+
+.. code-block:: text
+
+   * tank/home STEPPING (step 2/2, 2.0 KiB/4.0 KiB) next: @daily-1 => @daily-2
+     tank/home DONE (step 2/2, 4.0 KiB/4.0 KiB)
+
+* ``tank/home`` is the filesystem being replicated.
+  The ``*`` marks a filesystem actively planning or performing a step. It disappears when the filesystem is blocked or done.
+* ``STEPPING`` means zrepl is working through the planned replication steps.
+  ``step 2/2`` identifies the second of two steps. Check the state to tell whether this last step is still in progress or already ``DONE``.
+* ``2.0 KiB/4.0 KiB`` shows the bytes replicated so far and the estimated total across both steps for this filesystem.
+  If a size estimate is missing, the status line says so.
+* ``next: @daily-1 => @daily-2`` describes the incremental send from snapshot ``@daily-1`` to ``@daily-2``.
+  A full send shows ``next: full send`` followed by the target snapshot. A resumed send also shows ``(resumed)``.
+
 ZFS Background Knowledge
 ^^^^^^^^^^^^^^^^^^^^^^^^
 This section gives some background knowledge about ZFS features that zrepl uses to provide guarantees for a replication filesystem.
