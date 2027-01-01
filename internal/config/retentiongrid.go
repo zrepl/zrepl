@@ -87,6 +87,10 @@ func parseRetentionGridIntervalString(e string) (intervals []RetentionInterval, 
 				err = fmt.Errorf("cannot parse keep_count value")
 				return
 			}
+			if keepCount <= 0 {
+				err = fmt.Errorf("keep_count must be positive or 'all', got %d", keepCount)
+				return
+			}
 		}
 	}
 
