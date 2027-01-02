@@ -166,4 +166,23 @@ func TestIncrementalPath_BookmarkSupport(t *testing.T) {
 		assert.Equal(t, l(), ca.SortedReceiverVersions, "See comment in IncrementalPath() on why we don't include the boomkmark here")
 	})
 
+	// sender bookmarks are ignored when receiver has no snapshots
+	doTest(l(), l("#zrepl_CURSOR_G_1_J_job,1"), func(path []*FilesystemVersion, conflict error) {
+		assert.Nil(t, path)
+		_, ok := conflict.(*ConflictNoSenderSnapshots)
+		assert.True(t, ok)
+	})
+	doTest(l("#a,1"), l("#zrepl_CURSOR_G_1_J_job,1"), func(path []*FilesystemVersion, conflict error) {
+		assert.Nil(t, path)
+		_, ok := conflict.(*ConflictNoSenderSnapshots)
+		assert.True(t, ok)
+	})
+	doTest(l(), l("#zrepl_CURSOR_G_1_J_job,1", "@b,2"), func(path []*FilesystemVersion, conflict error) {
+		assert.Nil(t, path)
+		ca, ok := conflict.(*ConflictNoCommonAncestor)
+		require.True(t, ok)
+		assert.Equal(t, l("@b,2"), ca.SortedSenderVersions)
+		assert.Equal(t, l(), ca.SortedReceiverVersions)
+	})
+
 }
