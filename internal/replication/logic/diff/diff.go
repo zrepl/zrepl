@@ -109,6 +109,12 @@ func IncrementalPath(receiver, sender []*FilesystemVersion) (incPath []*Filesyst
 	// that when they open an issue.
 	receiver = StripBookmarksFromVersionList(receiver)
 
+	if len(receiver) == 0 {
+		// Without receiver snapshots, sender bookmarks (including replication
+		// cursor bookmarks) cannot serve as an incremental base or full send.
+		sender = StripBookmarksFromVersionList(sender)
+	}
+
 	receiver = SortVersionListByCreateTXGThenBookmarkLTSnapshot(receiver)
 	sender = SortVersionListByCreateTXGThenBookmarkLTSnapshot(sender)
 
